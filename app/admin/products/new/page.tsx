@@ -77,21 +77,7 @@ export default function CreateProductPage() {
 
   return (
     <div className={styles.page}>
-      {/* Page Header */}
-      <header className={styles.header}>
-        <Link href="/admin/products" className={styles.backLink}>
-          <ArrowLeft size={18} />
-          <span>Back to Products</span>
-        </Link>
-        <div className={styles.headerRight}>
-          <h1 className={styles.pageTitle}>Create Product</h1>
-          <p className={styles.pageSubtitle}>
-            Add a new product to your catalog. Save as draft or publish immediately.
-          </p>
-        </div>
-      </header>
-
-      {/* Single Form with Two-Column Layout */}
+      {/* Page Header - integrated into AdminLayout via pageTitle/pageDescription props */}
       <main className={styles.main}>
         <CreateProductForm
           onSaveDraft={handleSaveDraft}

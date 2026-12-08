@@ -8,8 +8,7 @@ type Params = { params: Promise<{ slug: string }> };
 async function fetchProducts(limit = 100) {
   try {
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-    const res = await fetch(`${baseUrl}/api/public/products?limit=${limit}`, {
-      cache: 'no-store',
+    const res = await fetch(`${baseUrl}/api/public/products?limit=${limit}&_t=${Date.now()}`, {
       headers: {
         'Content-Type': 'application/json',
       },

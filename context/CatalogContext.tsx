@@ -134,6 +134,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       const params = new URLSearchParams();
       params.set('page', '1');
       params.set('limit', '100'); // Fetch all for client-side filtering
+      // Force fresh data - disable caching
+      params.set('next', Date.now().toString()); // Add timestamp to force fresh fetch
       if (search) params.set('search', search);
       if (filters.categories.length > 0) params.set('category', filters.categories[0]);
       if (filters.genders.length > 0) params.set('gender', filters.genders[0]);

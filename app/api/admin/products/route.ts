@@ -158,7 +158,8 @@ export async function POST(req: NextRequest) {
         variants: { orderBy: [{ size: 'asc' }, { color: 'asc' }] },
         seo: true,
       },
-    );
+    }
+  );
 
     return NextResponse.json(
       {
@@ -413,7 +414,8 @@ export async function PATCH(req: NextRequest) {
         variants: { orderBy: [{ size: 'asc' }, { color: 'asc' }] },
         seo: true,
       },
-    );
+    }
+  );
 
     return NextResponse.json({
       success: true,

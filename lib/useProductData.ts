@@ -3,6 +3,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Product, CATEGORIES, GENDERS, Badge, formatPrice } from '@/data/products';
 
+// Add revalidation config header to prevent caching
+const REVALIDATE_SECONDS = 0;
+
 interface DBProduct {
   id: number;
   name: string;
@@ -83,6 +86,7 @@ export function useProductData(): UseProductDataResult {
       // Fetch from API with all products (no pagination for admin list)
       const response = await fetch('/api/admin/products?limit=1000', {
         credentials: 'same-origin',
+        cache: 'no-store',
       });
 
       if (!response.ok) {
