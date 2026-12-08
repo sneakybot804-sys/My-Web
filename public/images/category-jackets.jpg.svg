@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="catJacketsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a2a1a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#081a08;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="300" height="300" fill="url(#catJacketsGrad)"/>
+  <rect x="75" y="75" width="150" height="150" rx="4" fill="#e53945" opacity="0.15"/>
+  <text x="150" y="160" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="white" opacity="0.4" text-anchor="middle">JACKETS</text>
+  <text x="150" y="185" font-family="system-ui, sans-serif" font-size="10" fill="white" opacity="0.2" text-anchor="middle">Category Image</text>
+</svg>

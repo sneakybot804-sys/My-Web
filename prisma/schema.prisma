@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id              Int              @id @default(autoincrement())
+  name            String
+  slug            String           @unique
+  description     String
+  category        String
+  gender          String
+  price           Int
+  originalPrice   Int
+  discount        Int
+  badge           String?
+  isActive        Boolean          @default(false)
+  isArchived      Boolean          @default(false)
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  images          ProductImage[]
+  seo             ProductSEO?
+  variants        ProductVariant[]
+}
+
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  url       String
+  alt       String?
+  isPrimary Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductVariant {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  size      String
+  color     String
+  sku       String   @unique
+  stock     Int      @default(0)
+  price     Int?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, size, color])
+}
+
+model ProductSEO {
+  id                 Int     @id @default(autoincrement())
+  productId          Int     @unique
+  title              String?
+  description        String?
+  ogTitle            String?
+  ogDescription      String?
+  ogImage            String?
+  twitterCard        String?
+  twitterTitle       String?
+  twitterDescription String?
+  twitterImage       String?
+  canonicalUrl       String?
+  noIndex            Boolean @default(false)
+  noFollow           Boolean @default(false)
+  product            Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}

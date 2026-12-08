@@ -1,0 +1,18 @@
+
+> vyro@0.1.0 dev
+> next dev --webpack
+
+▲ Next.js 16.4.6 (webpack)
+- Local:         http://localhost:3000
+- Network:       http://10.250.67.18:3000
+- Environments: .env
+✓ Ready in 355ms
+✓ Running next.config.mjs took 23ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+
+ GET / 200 in 344ms (next.js: 154ms, application-code: 190ms)

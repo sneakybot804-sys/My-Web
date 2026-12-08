@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+  <defs>
+    <linearGradient id="trackingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f0f0f0;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e0e0e0;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="900" height="500" fill="url(#trackingGrad)"/>
+  <rect x="300" y="150" width="300" height="200" rx="8" fill="#d5d5d5"/>
+  <text x="450" y="380" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#999" text-anchor="middle">TRACKING PACKAGE</text>
+</svg>
