@@ -111,7 +111,7 @@ export default function CreateProductForm({
       },
     },
     mode: 'onChange',
-  };
+  });
 
   const { fields: imageFields, append: appendImage, remove: removeImage, move: moveImage } = useFieldArray({
     control,
@@ -194,6 +194,7 @@ export default function CreateProductForm({
     e.stopPropagation();
     const files = Array.from(e.dataTransfer.files);
     if (files.length > 0) {
+      // Create a mock FileList-like object
       const mockFileList = {
         ...files,
         item: (index: number) => files[index],
@@ -201,7 +202,7 @@ export default function CreateProductForm({
       } as unknown as FileList;
       handleFileSelect({ target: { files: mockFileList } } as unknown as React.ChangeEvent<HTMLInputElement>);
     }
-  }, [getValues, appendImage]);
+  }, []);
 
   // Handle file selection from dropzone (multiple files)
   const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -338,7 +339,6 @@ export default function CreateProductForm({
       {/* Hidden submit buttons for form submission from action bar */}
       <button type="submit" name="_submitType" value="draft" style={{ display: 'none' }} />
       <button type="submit" name="_submitType" value="publish" data-publish="true" style={{ display: 'none' }} />
-
       {/* Submit Result Toast */}
       {submitResult && (
         <div className={`${styles.toast} ${submitResult.success ? styles.toastSuccess : styles.toastError}`} role="alert">
@@ -394,7 +394,9 @@ export default function CreateProductForm({
               </select>
               {errors.category && <p className={styles.errorText} role="alert">{errors.category.message}</p>}
             </div>
+          </div>
 
+          <div className={styles.fieldGroup}>
             <div className={styles.field}>
               <label htmlFor="gender" className={styles.label}>
                 Gender <span className={styles.required}>*</span>
@@ -423,6 +425,69 @@ export default function CreateProductForm({
                   <option key={badge} value={badge}>{badge}</option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="description" className={styles.label}>
+              Description <span className={styles.required}>*</span>
+            </label>
+            <div className={styles.editorWrapper}>
+              <div className={styles.editorToolbar}>
+                <button type="button" className={styles.toolbarBtn} data-format="bold" title="Bold (Ctrl+B)">
+                  <strong>B</strong>
+                </button>
+                <button type="button" className={styles.toolbarBtn} data-format="italic" title="Italic (Ctrl+I)">
+                  <em>I</em>
+                </button>
+                <button type="button" className={styles.toolbarBtn} data-format="underline" title="Underline (Ctrl+U)">
+                  <u>U</u>
+                </button>
+                <div className={styles.toolbarDivider} />
+                <button type="button" className={styles.toolbarBtn} data-format="insertUnorderedList" title="Bullet List">
+                  <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <line x1="9" y1="6" x2="20" y2="6" />
+                    <line x1="9" y1="12" x2="20" y2="12" />
+                    <line x1="9" y1="18" x2="20" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                  </svg>
+                </button>
+                <button type="button" className={styles.toolbarBtn} data-format="insertOrderedList" title="Numbered List">
+                  <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <line x1="10" y1="6" x2="21" y2="6" />
+                    <line x1="10" y1="12" x2="21" y2="12" />
+                    <line x1="10" y1="18" x2="21" y2="18" />
+                    <path d="M4 6h1v4" />
+                    <path d="M4 12h2v4" />
+                    <path d="M6 18H4c0-1 2-2 2-3s-2-2-2-3" />
+                    <path d="M4 12h2v4" />
+                  </svg>
+                </button>
+              </div>
+              <Controller
+                name="description"
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <div
+                    className={`${styles.editor} ${errors.description ? styles.editorError : ''}`}
+                    contentEditable
+                    suppressContentEditableWarning
+                    onInput={(e) => onChange(e.currentTarget.innerText)}
+                    dangerouslySetInnerHTML={{ __html: value || '' }}
+                    data-placeholder="Describe your product... (supports basic formatting)"
+                    role="textbox"
+                    aria-multiline="true"
+                    aria-label="Product description"
+                  />
+                )}
+              />
+              {errors.description && <p className={styles.errorText} role="alert">{errors.description.message}</p>}
+              <div className={styles.editorPreview}>
+                <span className={styles.previewLabel}>Preview:</span>
+                <div className={styles.previewContent} dangerouslySetInnerHTML={{ __html: sanitizedDescription }} />
+              </div>
             </div>
           </div>
         </section>
@@ -470,113 +535,117 @@ export default function CreateProductForm({
                   placeholder="999"
                 />
               </div>
+              {errors.price && <p className={styles.errorText} role="alert">{errors.price.message}</p>}
             </div>
           </div>
+
+          <div className={styles.field}>
+            <label className={styles.label}>Discount</label>
+            <div className={styles.discountDisplay}>
+              <span className={styles.discountValue}>{watch('discount') || 0}%</span>
+              <span className={styles.discountLabel}>automatically calculated</span>
+            </div>
+          </div>
+
+          {errors.price && errors.price.message === 'Original price must be greater than or equal to sale price' && (
+            <p className={styles.errorText} role="alert">Sale price cannot exceed original price</p>
+          )}
         </section>
 
-        <div className={styles.field}>
-          <label className={styles.label}>Discount</label>
-          <div className={styles.discountDisplay}>
-            <span className={styles.discountValue}>{watch('discount') || 0}%</span>
-            <span className={styles.discountLabel}>automatically calculated</span>
-          </div>
-        </div>
+        {/* Section: Variants & Inventory */}
+        <section className={`${styles.section} ${styles.formCard}`}>
+          <header className={styles.sectionHeader}>
+            <div>
+              <h2 className={styles.sectionTitle}>Variants & Inventory</h2>
+              <p className={styles.sectionDescription}>Each size/color combination is a separate variant with its own SKU and stock.</p>
+            </div>
+            <button type="button" className={styles.addBtn} onClick={handleAddVariant}>
+              <Plus size={18} /> Add Variant
+            </button>
+          </header>
 
-        {errors.price && errors.price.message === 'Original price must be greater than or equal to sale price' && (
-          <p className={styles.errorText} role="alert">Sale price cannot exceed original price</p>
-        )}
-      </section>
-
-      {/* Section: Variants & Inventory */}
-      <section className={`${styles.section} ${styles.formCard}`}>
-        <header className={styles.sectionHeader}>
-          <div>
-            <h2 className={styles.sectionTitle}>Variants & Inventory</h2>
-            <p className={styles.sectionDescription}>Each size/color combination is a separate variant with its own SKU and stock.</p>
-          </div>
-          <button type="button" className={styles.addBtn} onClick={handleAddVariant}>
-            <Plus size={18} /> Add Variant
-          </button>
-        </header>
-
-        <div className={styles.variantsTable}>
-          <table>
-            <thead>
-              <tr>
-                <th>Size</th>
-                <th>Color</th>
-                <th>Stock</th>
-                <th>Price Override (₹)</th>
-                <th>Active</th>
-                <th style={{ width: '50px' }}></th>
-              </tr>
-            </thead>
-            <tbody>
-              {variantFields.map((field, index) => {
-                const variant = getValues(`variants.${index}`);
-                const sku = `VYRO-${getValues('category').slice(0,3).toUpperCase()}-${variant?.color?.slice(0,3).toUpperCase()}-${variant?.size}-${(index + 1).toString().padStart(3, '0')}`;
-                return (
-                  <tr key={field.id}>
-                    <td>
-                      <Controller
-                        name={`variants.${index}.size`}
-                        control={control}
-                        render={({ field }) => (
-                          <select {...field} className={styles.select}>
-                            {SIZES.map((size) => (
-                              <option key={size} value={size}>{size}</option>
-                            ))}
-                          </select>
-                        </>
+          <div className={styles.variantsTable}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Size</th>
+                  <th>Color</th>
+                  <th>Stock</th>
+                  <th>Price Override (₹)</th>
+                  <th>Active</th>
+                  <th style={{ width: '50px' }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {variantFields.map((field, index) => {
+                  const variant = getValues(`variants.${index}`);
+                  const sku = `VYRO-${getValues('category').slice(0,3).toUpperCase()}-${variant?.color?.slice(0,3).toUpperCase()}-${variant?.size}-${(index + 1).toString().padStart(3, '0')}`;
+                  return (
+                    <tr key={field.id}>
+                      <td>
+                        <Controller
+                          name={`variants.${index}.size`}
+                          control={control}
+                          render={({ field }) => (
+                            <select {...field} className={styles.select}>
+                              {SIZES.map((size) => (
+                                <option key={size} value={size}>{size}</option>
+                              ))}
+                            </select>
+                          )}
+                        />
                       </td>
-                    </td>
-                    <td>
-                      <Controller
-                        name={`variants.${index}.color`}
-                        control={control}
-                        render={({ field }) => (
-                          <select {...field} className={styles.select}>
-                            {COLORS.map((color) => (
-                              <option key={color} value={color} style={{ backgroundColor: color, color: color === 'White' ? '#000' : '#fff' }}>
-                                {color}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                    </td>
-                    <td>
-                      <Controller
-                        name={`variants.${index}.stock`}
-                        control={control}
-                        render={({ field }) => (
-                          <input
-                            type="number"
-                            min="0"
-                            step="1"
-                            value={field.value ?? ''}
-                            onChange={(e) => field.onChange(e.target.valueAsNumber)}
-                            className={styles.input}
-                            style={{ width: '80px' }}
-                          />
-                        </td>
-                    </td>
-                    <td>
-                      <Controller
-                        name={`variants.${index}.price`}
-                        control={control}
-                        render={({ field }) => (
-                          <input
-                            type="number"
-                            min="0"
-                            step="1"
-                            value={field.value ?? ''}
-                            onChange={(e) => field.onChange(e.target.valueAsNumber || undefined)}
-                            onBlur={field.onBlur}
-                            className={styles.input}
-                            style={{ width: '120px' }}
-                            placeholder="Optional"
-                          />
-                        </td>
+                      <td>
+                        <Controller
+                          name={`variants.${index}.color`}
+                          control={control}
+                          render={({ field }) => (
+                            <select {...field} className={styles.select}>
+                              {COLORS.map((color) => (
+                                <option key={color} value={color} style={{ backgroundColor: color, color: color === 'White' ? '#000' : '#fff' }}>
+                                  {color}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        />
+                      </td>
+                      <td>
+                        <Controller
+                          name={`variants.${index}.stock`}
+                          control={control}
+                          render={({ field }) => (
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={field.value ?? ''}
+                              onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                              onBlur={field.onBlur}
+                              className={styles.input}
+                              style={{ width: '80px' }}
+                            />
+                          )}
+                        />
+                      </td>
+                      <td>
+                        <Controller
+                          name={`variants.${index}.price`}
+                          control={control}
+                          render={({ field }) => (
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={field.value ?? ''}
+                              onChange={(e) => field.onChange(e.target.valueAsNumber || undefined)}
+                              onBlur={field.onBlur}
+                              className={styles.input}
+                              style={{ width: '120px' }}
+                              placeholder="Optional"
+                            />
+                          )}
+                        />
                       </td>
                       <td>
                         <Controller
@@ -592,8 +661,8 @@ export default function CreateProductForm({
                               />
                               <span className={styles.toggleSlider} />
                             </label>
-                          )
-                        </td>
+                          )}
+                        />
                       </td>
                       <td>
                         <button
@@ -607,16 +676,374 @@ export default function CreateProductForm({
                         </button>
                       </td>
                     </tr>
-                  });
-              })}
-            </tbody>
-          </table>
-        </div>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-        {errors.variants && (
-          <p className={styles.errorText} role="alert">{(errors.variants as any)._errors?.[0] || 'Variant validation error'}</p>
-        )}
-      </section>
+          {variantFields.length > 0 && (
+            <div className={styles.skuPreview}>
+              <strong>Generated SKUs:</strong>
+              <div className={styles.skuList}>
+                {variantFields.map((field, index) => {
+                  const variant = getValues(`variants.${index}`);
+                  const sku = `VYRO-${getValues('category').slice(0,3).toUpperCase()}-${variant?.color?.slice(0,3).toUpperCase()}-${variant?.size}-${(index + 1).toString().padStart(3, '0')}`;
+                  return <code key={field.id} className={styles.skuCode}>{sku}</code>;
+                })}
+              </div>
+            </div>
+          )}
+
+          {errors.variants && (
+            <p className={styles.errorText} role="alert">{(errors.variants as any)._errors?.[0] || 'Variant validation error'}</p>
+          )}
+        </section>
+      </div>
+
+      {/* RIGHT COLUMN SECTIONS */}
+      <div className={styles.rightColumn}>
+        {/* Section: Product Images */}
+        <section className={`${styles.section} ${styles.formCard}`}>
+          <header className={styles.sectionHeader}>
+            <div>
+              <h2 className={styles.sectionTitle}>Product Images</h2>
+              <p className={styles.sectionDescription}>Add up to 10 images. First image marked as primary will be the main product image.</p>
+            </div>
+            <button type="button" className={styles.addBtn} onClick={handleAddImage} disabled={images.length >= 10}>
+              <Plus size={18} /> Add Image
+            </button>
+          </header>
+
+          {/* File Upload Dropzone */}
+          <div className={styles.uploadDropzone} onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }} onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); }} onDrop={handleDrop}>
+            <input
+              type="file"
+              id="image-file-upload"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              multiple
+              onChange={handleFileSelect}
+              style={{ display: 'none' }}
+              ref={(el) => { fileInputRefs.current['dropzone'] = el; }}
+            />
+            <label htmlFor="image-file-upload" className={styles.dropzoneLabel}>
+              <Upload size={32} className={styles.dropzoneIcon} />
+              <span className={styles.dropzoneText}>Drag & drop images here, or click to browse</span>
+              <span className={styles.dropzoneHint}>JPG, PNG, WebP up to 5MB each. Max 10 images total.</span>
+            </label>
+          </div>
+
+          <div className={styles.imagesGrid}>
+            {imageFields.map((field, index) => (
+              <div key={field.id} className={styles.imageCard}>
+                <div className={styles.imagePreview}>
+                  {images[index]?.url ? (
+                    <>
+                      <img src={images[index].url} alt={images[index].alt || `Product image ${index + 1}`} />
+                      {uploadingImages[index] && (
+                        <div className={styles.uploadOverlay}>
+                          <div className={styles.progressBar}>
+                            <div className={styles.progressFill} style={{ width: `${uploadProgress[index] || 0}%` }} />
+                          </div>
+                          <span className={styles.progressText}>Uploading... {uploadProgress[index] || 0}%</span>
+                        </div>
+                      )}
+                      {uploadErrors[index] && (
+                        <div className={styles.uploadError}>
+                          <AlertCircleIcon size={16} />
+                          <span>{uploadErrors[index]}</span>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        className={styles.removeImageBtn}
+                        onClick={() => handleRemoveImage(index)}
+                        aria-label="Remove image"
+                        disabled={uploadingImages[index]}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </>
+                  ) : (
+                    <div className={styles.imagePlaceholder}>
+                      <Image size={32} />
+                      <span>No image</span>
+                    </div>
+                  )}
+                  {images[index]?.isPrimary && (
+                    <span className={styles.primaryBadge}>Primary</span>
+                  )}
+                </div>
+
+                <div className={styles.imageControls}>
+                  <div className={styles.field}>
+                    <label htmlFor={`image-url-${index}`} className={styles.smallLabel}>Image URL</label>
+                    <div className={styles.inputWithButton}>
+                      <input
+                        id={`image-url-${index}`}
+                        type="url"
+                        value={images[index]?.url || ''}
+                        onChange={(e) => handleImageUrlChange(index, e.target.value)}
+                        className={`${styles.input} ${errors.images?.[index]?.url ? styles.inputError : ''}`}
+                        placeholder="https://example.com/image.jpg"
+                        disabled={uploadingImages[index]}
+                      />
+                      {!images[index]?.url && (
+                        <button
+                          type="button"
+                          className={styles.uploadBtn}
+                          onClick={() => fileInputRefs.current[index]?.click()}
+                          disabled={uploadingImages[index]}
+                          aria-label="Upload image"
+                        >
+                          <Upload size={16} />
+                        </button>
+                      )}
+                    </div>
+                    {images[index]?.url && !uploadingImages[index] && (
+                      <input
+                        type="file"
+                        id={`image-file-${index}`}
+                        accept="image/jpeg,image/jpg,image/png,image/webp"
+                        onChange={(e) => handleFileUpload(index, e)}
+                        style={{ display: 'none' }}
+                        ref={(el) => { fileInputRefs.current[index] = el; }}
+                      />
+                    )}
+                  </div>
+
+                  <div className={styles.field}>
+                    <label htmlFor={`image-alt-${index}`} className={styles.smallLabel}>Alt Text</label>
+                    <input
+                      id={`image-alt-${index}`}
+                      type="text"
+                      value={images[index]?.alt || ''}
+                      onChange={(e) => handleImageAltChange(index, e.target.value)}
+                      className={styles.input}
+                      placeholder="Product alt text"
+                    />
+                  </div>
+
+                  <label className={styles.primaryCheckbox}>
+                    <input
+                      type="radio"
+                      name="primary-image"
+                      checked={images[index]?.isPrimary}
+                      onChange={() => handlePrimaryImageChange(index)}
+                      disabled={uploadingImages[index]}
+                    />
+                    <span className={styles.checkboxLabel}>
+                      <Check size={14} /> Set as primary
+                    </span>
+                  </label>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {errors.images && (
+            <p className={styles.errorText} role="alert">{(errors.images as any)._errors?.[0] || 'Image validation error'}</p>
+          )}
+        </section>
+
+        {/* Section: SEO Settings */}
+        <section className={`${styles.section} ${styles.formCard}`}>
+          <header className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>SEO Settings</h2>
+            <p className={styles.sectionDescription}>Optimize how your product appears in search results</p>
+          </header>
+
+          <div className={styles.fieldGroup}>
+            <div className={styles.field}>
+              <label htmlFor="seo-title" className={styles.label}>SEO Title</label>
+              <Controller
+                name="seo.title"
+                control={control}
+                render={({ field }) => (
+                  <input
+                    {...field}
+                    id="seo-title"
+                    type="text"
+                    maxLength={60}
+                    className={styles.input}
+                    placeholder="Auto-generated from product name"
+                  />
+                )}
+              />
+              <p className={styles.hint}>Max 60 characters. Leave empty to use product name.</p>
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="seo-description" className={styles.label}>SEO Description</label>
+              <Controller
+                name="seo.description"
+                control={control}
+                render={({ field }) => (
+                  <textarea
+                    {...field}
+                    id="seo-description"
+                    maxLength={160}
+                    rows={2}
+                    className={styles.textarea}
+                    placeholder="Auto-generated from product description"
+                  />
+                )}
+              />
+              <p className={styles.hint}>Max 160 characters. Leave empty to use product description.</p>
+            </div>
+          </div>
+
+          <details className={styles.seoDetails}>
+            <summary className={styles.seoSummary}>Advanced SEO <ChevronDown size={16} className={styles.chevron} /></summary>
+            <div className={styles.seoFields}>
+              <div className={styles.fieldGroup}>
+                <div className={styles.field}>
+                  <label htmlFor="seo-og-title" className={styles.label}>Open Graph Title</label>
+                  <Controller
+                    name="seo.ogTitle"
+                    control={control}
+                    render={({ field }) => (
+                      <input {...field} id="seo-og-title" type="text" className={styles.input} placeholder="Open Graph title" />
+                    )}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="seo-og-description" className={styles.label}>Open Graph Description</label>
+                  <Controller
+                    name="seo.ogDescription"
+                    control={control}
+                    render={({ field }) => (
+                      <textarea {...field} id="seo-og-description" rows={2} className={styles.textarea} placeholder="Open Graph description" />
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <div className={styles.field}>
+                  <label htmlFor="seo-og-image" className={styles.label}>Open Graph Image URL</label>
+                  <Controller
+                    name="seo.ogImage"
+                    control={control}
+                    render={({ field }) => (
+                      <input {...field} id="seo-og-image" type="url" className={styles.input} placeholder="https://example.com/og-image.jpg" />
+                    )}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="seo-twitter-card" className={styles.label}>Twitter Card</label>
+                  <Controller
+                    name="seo.twitterCard"
+                    control={control}
+                    render={({ field }) => (
+                      <select {...field} id="seo-twitter-card" className={styles.select}>
+                        <option value="summary">Summary</option>
+                        <option value="summary_large_image">Summary Large Image</option>
+                      </select>
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <div className={styles.field}>
+                  <label htmlFor="seo-canonical" className={styles.label}>Canonical URL</label>
+                  <Controller
+                    name="seo.canonicalUrl"
+                    control={control}
+                    render={({ field }) => (
+                      <input {...field} id="seo-canonical" type="url" className={styles.input} placeholder="https://vyro.com/product/slug" />
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <label className={styles.checkboxLabel}>
+                  <Controller
+                    name="seo.noIndex"
+                    control={control}
+                    render={({ field }) => (
+                      <input
+                        type="checkbox"
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                        onBlur={field.onBlur}
+                        className={styles.checkbox}
+                      />
+                    )}
+                  />
+                  <span>No Index</span>
+                </label>
+                <label className={styles.checkboxLabel}>
+                  <Controller
+                    name="seo.noFollow"
+                    control={control}
+                    render={({ field }) => (
+                      <input
+                        type="checkbox"
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                        onBlur={field.onBlur}
+                        className={styles.checkbox}
+                      />
+                    )}
+                  />
+                  <span>No Follow</span>
+                </label>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        {/* Section: Publish Settings (formerly Status & Actions) */}
+        <section className={`${styles.section} ${styles.formCard} ${styles.publishSettings}`}>
+          <header className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>Publish Settings</h2>
+            <p className={styles.sectionDescription}>Control product visibility and publication status</p>
+          </header>
+
+          <div className={styles.statusToggle}>
+            <label className={styles.statusOption}>
+              <input
+                type="radio"
+                name="status"
+                value="draft"
+                checked={!watch('isActive')}
+                onChange={() => setValue('isActive', false)}
+              />
+              <div className={styles.statusCard}>
+                <div className={styles.statusIcon}>
+                  <Tag size={24} />
+                </div>
+                <div className={styles.statusInfo}>
+                  <h4>Save as Draft</h4>
+                  <p>Product is hidden from store. Edit and publish later.</p>
+                </div>
+              </div>
+            </label>
+
+            <label className={styles.statusOption}>
+              <input
+                type="radio"
+                name="status"
+                value="publish"
+                checked={watch('isActive')}
+                onChange={() => setValue('isActive', true)}
+              />
+              <div className={styles.statusCardPublish}>
+                <div className={styles.statusIcon}>
+                  <Globe size={24} />
+                </div>
+                <div className={styles.statusInfo}>
+                  <h4>Publish Now</h4>
+                  <p>Product goes live immediately on the storefront.</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </section>
+      </div>
     </form>
   );
 }
